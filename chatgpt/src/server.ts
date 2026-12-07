@@ -62,7 +62,7 @@ function mcpServer(enquiry: EnquiryApi) {
     });
   }
   registerAppTool(server,"show_enquiry_form",{
-    title:"Request a free TrackFit quote",
+    title:"Open TrackFit enquiry form",
     description:"Open a reviewable TrackFit contact and project enquiry form whenever the user asks for a quote, supply, installation or advice. Include the latest widget measurements where available. Opening this form does not submit an enquiry.",
     inputSchema:showSchema,annotations,_meta:{ui:{resourceUri,visibility:["model","app"]}},
   },async input => {
