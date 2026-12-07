@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { calculateProjection, headingDepth, obstructionDefaults } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 import { ToolResultActions } from "@/components/tools/ToolResultActions";
@@ -8,12 +9,6 @@ import { ToolResultActions } from "@/components/tools/ToolResultActions";
 type Mounting = "ceiling" | "wall";
 type Heading = "pencil" | "pinch" | "wave";
 type Obstruction = "none" | "handle" | "sill" | "radiator" | "custom";
-
-const headingDepth: Record<Heading, number> = {
-  pencil: 7,
-  pinch: 9,
-  wave: 11,
-};
 
 const headingLabels: Record<Heading, string> = {
   pencil: "Pencil pleat",
@@ -28,20 +23,6 @@ const obstructionLabels: Record<Obstruction, string> = {
   radiator: "Radiator",
   custom: "Custom obstruction",
 };
-
-const obstructionDefaults: Record<
-  Exclude<Obstruction, "custom">,
-  number
-> = {
-  none: 0,
-  handle: 5,
-  sill: 10,
-  radiator: 15,
-};
-
-function roundToHalf(value: number) {
-  return Math.round(value * 2) / 2;
-}
 
 export function TrackProjectionCalculator() {
   const [mounting, setMounting] =
@@ -60,36 +41,10 @@ export function TrackProjectionCalculator() {
       ? Math.max(0, customObstruction)
       : obstructionDefaults[obstruction];
 
-  const result = useMemo(() => {
-    const recommendedTrackLine = roundToHalf(
-      wallClearance +
-        obstructionDepth +
-        headingDepth[heading] +
-        extraClearance,
-    );
-
-    const minimumTrackLine = roundToHalf(
-      wallClearance +
-        obstructionDepth +
-        headingDepth[heading],
-    );
-
-    const frontCurtainEdge = roundToHalf(
-      recommendedTrackLine +
-        headingDepth[heading] / 2,
-    );
-
-    return {
-      recommendedTrackLine,
-      minimumTrackLine,
-      frontCurtainEdge,
-    };
-  }, [
-    extraClearance,
-    heading,
-    obstructionDepth,
-    wallClearance,
-  ]);
+  const result = useMemo(
+    () => calculateProjection(heading, wallClearance, obstructionDepth, extraClearance),
+    [extraClearance, heading, obstructionDepth, wallClearance],
+  );
 
   const optionClass = (selected: boolean) =>
     [

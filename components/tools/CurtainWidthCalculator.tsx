@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { calculateCurtainWidth, fullnessPresets } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 type Heading =
@@ -13,15 +14,6 @@ type Heading =
 type Arrangement = "pair" | "single";
 type FullnessPreset = "minimal" | "standard" | "luxury" | "custom";
 
-const fullnessPresets: Record<
-  Exclude<FullnessPreset, "custom">,
-  number
-> = {
-  minimal: 1.5,
-  standard: 2,
-  luxury: 2.5,
-};
-
 const headingGuidance: Record<
   Heading,
   {
@@ -32,17 +24,17 @@ const headingGuidance: Record<
 > = {
   pencil: {
     label: "Pencil pleat",
-    note: "A flexible heading that commonly works well around 2× fullness.",
+    note: "A flexible heading that commonly works well around 2Ã— fullness.",
     recommendedFullness: 2,
   },
   "double-pinch": {
     label: "Double pinch pleat",
-    note: "A tailored heading that normally benefits from around 2× fullness.",
+    note: "A tailored heading that normally benefits from around 2Ã— fullness.",
     recommendedFullness: 2,
   },
   "triple-pinch": {
     label: "Triple pinch pleat",
-    note: "A fuller decorative heading that often suits 2.25–2.5× fullness.",
+    note: "A fuller decorative heading that often suits 2.25â€“2.5Ã— fullness.",
     recommendedFullness: 2.5,
   },
   wave: {
@@ -52,14 +44,10 @@ const headingGuidance: Record<
   },
   eyelet: {
     label: "Eyelet",
-    note: "Eyelet curtains normally run on a pole rather than a track and often suit around 2× fullness.",
+    note: "Eyelet curtains normally run on a pole rather than a track and often suit around 2Ã— fullness.",
     recommendedFullness: 2,
   },
 };
-
-function roundToNearestFive(value: number) {
-  return Math.max(5, Math.round(value / 5) * 5);
-}
 
 export function CurtainWidthCalculator() {
   const [trackWidth, setTrackWidth] = useState(300);
@@ -75,21 +63,10 @@ export function CurtainWidthCalculator() {
       ? Math.max(1, customFullness)
       : fullnessPresets[fullnessPreset];
 
-  const result = useMemo(() => {
-    const totalFinishedWidth = roundToNearestFive(
-      trackWidth * fullness,
-    );
-
-    const eachCurtainWidth =
-      arrangement === "pair"
-        ? roundToNearestFive(totalFinishedWidth / 2)
-        : totalFinishedWidth;
-
-    return {
-      totalFinishedWidth,
-      eachCurtainWidth,
-    };
-  }, [arrangement, fullness, trackWidth]);
+  const result = useMemo(
+    () => calculateCurtainWidth(trackWidth, fullness, arrangement),
+    [arrangement, fullness, trackWidth],
+  );
 
   const optionClass = (selected: boolean) =>
     [
@@ -215,9 +192,9 @@ export function CurtainWidthCalculator() {
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {(
               [
-                ["minimal", "1.5× fullness", "A flatter, lighter look."],
-                ["standard", "2× fullness", "Balanced and suitable for many curtains."],
-                ["luxury", "2.5× fullness", "A fuller, more luxurious appearance."],
+                ["minimal", "1.5Ã— fullness", "A flatter, lighter look."],
+                ["standard", "2Ã— fullness", "Balanced and suitable for many curtains."],
+                ["luxury", "2.5Ã— fullness", "A fuller, more luxurious appearance."],
                 ["custom", "Custom fullness", "Enter your own multiplier."],
               ] as const
             ).map(([value, title, note]) => (
@@ -263,7 +240,7 @@ export function CurtainWidthCalculator() {
                   className="min-h-12 min-w-0 flex-1 bg-transparent text-[#F4F1E8] outline-none"
                 />
 
-                <span className="text-[#B8F23D]">×</span>
+                <span className="text-[#B8F23D]">Ã—</span>
               </div>
             </label>
           )}
@@ -329,7 +306,7 @@ export function CurtainWidthCalculator() {
 
               <p className="mt-4 text-sm leading-6 text-[#1C211A]">
                 Based on a {trackWidth} cm width at{" "}
-                {fullness.toFixed(1)}× fullness.
+                {fullness.toFixed(1)}Ã— fullness.
               </p>
 
               {arrangement === "pair" && (
@@ -425,7 +402,7 @@ export function CurtainWidthCalculator() {
                         Fullness
                       </p>
                       <p className="mt-1 text-lg font-semibold">
-                        {fullness.toFixed(1)}×
+                        {fullness.toFixed(1)}Ã—
                       </p>
                     </div>
 

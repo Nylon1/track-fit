@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { calculateBayRun } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 type Mounting = "ceiling" | "wall";
@@ -63,17 +64,10 @@ export function BayWindowCalculator() {
   const [heading, setHeading] =
     useState<Heading>("pencil");
 
-  const sectionTotal = useMemo(
-    () =>
-      sections.reduce(
-        (total, value) => total + value,
-        0,
-      ),
-    [sections],
+  const { sectionTotal, totalTrackLength } = useMemo(
+    () => calculateBayRun(sections, leftExtension, rightExtension),
+    [sections, leftExtension, rightExtension],
   );
-
-  const totalTrackLength =
-    sectionTotal + leftExtension + rightExtension;
 
   const selectLayout = (value: Layout) => {
     setLayout(value);

@@ -1,21 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { calculateCurtainDrop, finishAdjustments } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 import { ToolResultActions } from "@/components/tools/ToolResultActions";
 
 type StartPoint = "ceiling" | "ceiling-track" | "wall-track" | "pole";
 type Finish = "touch-floor" | "hover-10" | "hover-15" | "break" | "sill" | "below-sill" | "custom";
 type Heading = "pencil" | "double-pinch" | "triple-pinch" | "wave" | "eyelet";
-
-const finishAdjustments: Record<Exclude<Finish, "custom">, number> = {
-  "touch-floor": 0,
-  "hover-10": -1,
-  "hover-15": -1.5,
-  break: 3,
-  sill: -1,
-  "below-sill": 15,
-};
 
 const finishLabels: Record<Finish, string> = {
   "touch-floor": "Touch the floor",
@@ -50,10 +42,6 @@ const headingNotes: Record<Heading, string> = {
   eyelet: "Eyelet curtains are measured from the top of the pole to the finished hem, then adjusted for the eyelet position.",
 };
 
-function roundToHalfCentimetre(value: number) {
-  return Math.max(0, Math.round(value * 2) / 2);
-}
-
 export function CurtainDropCalculator() {
   const [startPoint, setStartPoint] = useState<StartPoint>("ceiling-track");
   const [finish, setFinish] = useState<Finish>("hover-10");
@@ -63,7 +51,7 @@ export function CurtainDropCalculator() {
 
   const adjustment = finish === "custom" ? customAdjustment : finishAdjustments[finish];
   const finishedDrop = useMemo(
-    () => roundToHalfCentimetre(measuredDrop + adjustment),
+    () => calculateCurtainDrop(measuredDrop, adjustment),
     [adjustment, measuredDrop],
   );
 

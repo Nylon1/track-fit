@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { calculateDoubleTrack, headingDepth, rearDepth } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 import { ToolResultActions } from "@/components/tools/ToolResultActions";
@@ -21,22 +22,6 @@ const rearLayerLabels: Record<RearLayer, string> = {
   "blackout-lining": "Separate blackout layer",
 };
 
-const headingDepth: Record<FrontHeading, number> = {
-  pencil: 7,
-  pinch: 9,
-  wave: 11,
-};
-
-const rearDepth: Record<RearLayer, number> = {
-  voile: 4,
-  "light-curtain": 6,
-  "blackout-lining": 8,
-};
-
-function roundToHalf(value: number) {
-  return Math.round(value * 2) / 2;
-}
-
 export function DoubleTrackSpacingCalculator() {
   const [mounting, setMounting] =
     useState<Mounting>("ceiling");
@@ -48,39 +33,10 @@ export function DoubleTrackSpacingCalculator() {
   const [wallClearance, setWallClearance] = useState(5);
   const [obstructionDepth, setObstructionDepth] = useState(0);
 
-  const result = useMemo(() => {
-    const layerGap = roundToHalf(
-      headingDepth[frontHeading] +
-        rearDepth[rearLayer] +
-        Math.max(0, extraClearance),
-    );
-
-    const rearTrackFromWall = roundToHalf(
-      Math.max(0, wallClearance) +
-        Math.max(0, obstructionDepth),
-    );
-
-    const frontTrackFromWall = roundToHalf(
-      rearTrackFromWall + layerGap,
-    );
-
-    const totalProjection = roundToHalf(
-      frontTrackFromWall + headingDepth[frontHeading] / 2,
-    );
-
-    return {
-      layerGap,
-      rearTrackFromWall,
-      frontTrackFromWall,
-      totalProjection,
-    };
-  }, [
-    extraClearance,
-    frontHeading,
-    obstructionDepth,
-    rearLayer,
-    wallClearance,
-  ]);
+  const result = useMemo(
+    () => calculateDoubleTrack(frontHeading, rearLayer, wallClearance, obstructionDepth, extraClearance),
+    [extraClearance, frontHeading, obstructionDepth, rearLayer, wallClearance],
+  );
 
   const optionClass = (selected: boolean) =>
     [

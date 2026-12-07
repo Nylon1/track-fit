@@ -1,23 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { calculateStack } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 type Heading = "pencil" | "pinch" | "wave";
 type FabricBulk = "light" | "medium" | "heavy";
 type CurtainOpening = "pair" | "single-left" | "single-right";
-
-const headingFactors: Record<Heading, number> = {
-  pencil: 0.2,
-  pinch: 0.23,
-  wave: 0.26,
-};
-
-const fabricAdjustments: Record<FabricBulk, number> = {
-  light: -0.02,
-  medium: 0,
-  heavy: 0.04,
-};
 
 const headingNotes: Record<Heading, string> = {
   pencil:
@@ -28,10 +17,6 @@ const headingNotes: Record<Heading, string> = {
     "Wave curtains retain regular folds when open and usually need the most predictable stack-back allowance.",
 };
 
-function roundToNearestFive(value: number) {
-  return Math.max(5, Math.round(value / 5) * 5);
-}
-
 export function CurtainStackCalculator() {
   const [trackLength, setTrackLength] = useState(300);
   const [heading, setHeading] = useState<Heading>("pencil");
@@ -40,38 +25,11 @@ export function CurtainStackCalculator() {
   const [opening, setOpening] =
     useState<CurtainOpening>("pair");
 
-  const estimate = useMemo(() => {
-    const factor =
-      headingFactors[heading] + fabricAdjustments[fabricBulk];
-
-    const totalStack = roundToNearestFive(trackLength * factor);
-    const allowance = fabricBulk === "heavy" ? 10 : 5;
-
-    if (opening === "pair") {
-      const perSide = roundToNearestFive(totalStack / 2);
-
-      return {
-        totalStack: perSide * 2,
-        leftStack: perSide,
-        rightStack: perSide,
-        low: Math.max(5, perSide - allowance),
-        high: perSide + allowance,
-      };
-    }
-
-    return {
-      totalStack,
-      leftStack: opening === "single-left" ? totalStack : 0,
-      rightStack: opening === "single-right" ? totalStack : 0,
-      low: Math.max(5, totalStack - allowance),
-      high: totalStack + allowance,
-    };
-  }, [fabricBulk, heading, opening, trackLength]);
-
-  const clearOpening = Math.max(
-    0,
-    trackLength - estimate.totalStack,
+  const estimate = useMemo(
+    () => calculateStack(trackLength, heading, fabricBulk, opening),
+    [fabricBulk, heading, opening, trackLength],
   );
+  const { clearOpening } = estimate;
 
   const optionClass = (selected: boolean) =>
     [
@@ -284,7 +242,7 @@ export function CurtainStackCalculator() {
               <p className="mt-5 text-sm leading-6 text-[#1C211A]">
                 A practical planning range is approximately{" "}
                 <strong>
-                  {estimate.low}–{estimate.high} cm
+                  {estimate.low}â€“{estimate.high} cm
                 </strong>{" "}
                 {opening === "pair" ? "per side" : "in total"}.
               </p>

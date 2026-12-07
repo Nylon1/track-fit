@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { calculateFabric, fullnessPresets } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 import { ToolResultActions } from "@/components/tools/ToolResultActions";
@@ -15,15 +16,6 @@ type Heading =
 type Arrangement = "pair" | "single";
 type FullnessPreset = "minimal" | "standard" | "luxury" | "custom";
 
-const fullnessPresets: Record<
-  Exclude<FullnessPreset, "custom">,
-  number
-> = {
-  minimal: 1.5,
-  standard: 2,
-  luxury: 2.5,
-};
-
 const headingLabels: Record<Heading, string> = {
   pencil: "Pencil pleat",
   "double-pinch": "Double pinch pleat",
@@ -31,10 +23,6 @@ const headingLabels: Record<Heading, string> = {
   wave: "Wave",
   eyelet: "Eyelet",
 };
-
-function roundUpToTenth(value: number) {
-  return Math.ceil(value * 10) / 10;
-}
 
 export function CurtainFabricCalculator() {
   const [trackWidth, setTrackWidth] = useState(300);
@@ -54,46 +42,10 @@ export function CurtainFabricCalculator() {
       ? Math.max(1, customFullness)
       : fullnessPresets[fullnessPreset];
 
-  const result = useMemo(() => {
-    const totalFinishedWidth = trackWidth * fullness;
-    const widthsNeeded = Math.max(
-      1,
-      Math.ceil(totalFinishedWidth / fabricWidth),
-    );
-
-    const dropWithAllowances = finishedDrop + hemAllowance;
-
-    const adjustedCutLength =
-      patternRepeat > 0
-        ? Math.ceil(dropWithAllowances / patternRepeat) *
-          patternRepeat
-        : dropWithAllowances;
-
-    const totalFabricMetres = roundUpToTenth(
-      (widthsNeeded * adjustedCutLength) / 100,
-    );
-
-    const widthsPerCurtain =
-      arrangement === "pair"
-        ? Math.ceil(widthsNeeded / 2)
-        : widthsNeeded;
-
-    return {
-      totalFinishedWidth,
-      widthsNeeded,
-      widthsPerCurtain,
-      adjustedCutLength,
-      totalFabricMetres,
-    };
-  }, [
-    arrangement,
-    fabricWidth,
-    finishedDrop,
-    fullness,
-    hemAllowance,
-    patternRepeat,
-    trackWidth,
-  ]);
+  const result = useMemo(
+    () => calculateFabric(trackWidth, finishedDrop, fabricWidth, fullness, hemAllowance, patternRepeat, arrangement),
+    [arrangement, fabricWidth, finishedDrop, fullness, hemAllowance, patternRepeat, trackWidth],
+  );
 
   const optionClass = (selected: boolean) =>
     [
@@ -223,9 +175,9 @@ export function CurtainFabricCalculator() {
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
             {(
               [
-                ["minimal", "1.5× fullness"],
-                ["standard", "2× fullness"],
-                ["luxury", "2.5× fullness"],
+                ["minimal", "1.5Ã— fullness"],
+                ["standard", "2Ã— fullness"],
+                ["luxury", "2.5Ã— fullness"],
                 ["custom", "Custom fullness"],
               ] as const
             ).map(([value, label]) => (
@@ -267,7 +219,7 @@ export function CurtainFabricCalculator() {
                   className="min-h-12 min-w-0 flex-1 bg-transparent text-[#F4F1E8] outline-none"
                 />
 
-                <span className="text-[#B8F23D]">×</span>
+                <span className="text-[#B8F23D]">Ã—</span>
               </div>
             </label>
           )}
@@ -544,7 +496,7 @@ export function CurtainFabricCalculator() {
             ]}
             notes={[
               `Heading: ${headingLabels[heading]}`,
-              `Fullness: ${fullness.toFixed(1)}×`,
+              `Fullness: ${fullness.toFixed(1)}Ã—`,
               `Arrangement: ${
                 arrangement === "pair" ? "Pair" : "Single"
               }`,

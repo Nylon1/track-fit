@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>TrackFit Curtain Track Planner</title>
+  <style>/* TRACKFIT_CSS */</style>
+</head>
+<body>
+  <main class="studio">
+    <header class="banner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">⌜</span> TrackFit</div>
+      <h1>Curtain track planner</h1>
+      <p>Measure the opening, plan the track and check your clearances.</p>
+      <button id="expand" class="secondary" type="button" hidden>Expand plan</button>
+    </header>
+    <nav id="mode-list" aria-label="Planning tools"></nav>
+    <div class="body">
+      <form id="planner" novalidate>
+        <div class="form-head"><h2 id="form-title"></h2><label id="units-label">Input units <select id="units" aria-label="Input units">
+          <option value="cm">cm</option><option value="mm">mm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option>
+        </select></label></div>
+        <div id="fields"></div>
+        <button class="primary" id="calculate" type="submit">Calculate</button>
+        <p id="status" role="status"></p>
+      </form>
+      <section id="results" aria-label="Planning results" aria-live="polite"></section>
+    </div>
+    <footer>
+      <button class="link" id="quote" type="button">Request a fitting review ↗</button>
+      <button class="link" id="motorised" type="button">Motorised systems on TrackFit ↗</button>
+    </footer>
+  </main>
+  <script>/* TRACKFIT_SCRIPT */</script>
+</body>
+</html>

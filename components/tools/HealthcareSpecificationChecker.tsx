@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { calculateHealthcareRun } from "@/lib/tools/planning";
 
 type LayoutType =
   | "straight"
@@ -114,51 +115,7 @@ export default function HealthcareSpecificationChecker() {
       Math.floor(toNumber(answers.quantity) || 1),
     );
 
-    let perUnit = a;
-    let measuredTotal = a * quantity;
-    let calculationDescription =
-      "One straight track length per room or area.";
-
-    if (answers.layout === "l-shape") {
-      perUnit = a + b;
-      measuredTotal = perUnit * quantity;
-
-      calculationDescription =
-        "Section A plus Section B for each room or area.";
-    }
-
-    if (
-      answers.layout === "u-shape" ||
-      answers.layout === "custom"
-    ) {
-      perUnit = a + b + c;
-      measuredTotal = perUnit * quantity;
-
-      calculationDescription =
-        "All three track sections are counted for each standalone room or bay.";
-    }
-
-    if (answers.layout === "connected-cubicles") {
-      perUnit = a + b;
-
-      measuredTotal =
-        a * quantity + b * (quantity + 1);
-
-      calculationDescription =
-        "One back section per cubicle, with shared internal divider tracks and one outer divider at each end.";
-    }
-
-    const allowance = measuredTotal * 0.1;
-    const planningTotal = measuredTotal + allowance;
-
-    return {
-      perUnit,
-      quantity,
-      measuredTotal,
-      allowance,
-      planningTotal,
-      calculationDescription,
-    };
+    return calculateHealthcareRun(answers.layout, a, b, c, quantity);
   }, [
     answers.layout,
     answers.lengthA,
@@ -179,7 +136,7 @@ export default function HealthcareSpecificationChecker() {
       return {
         name: "Forest MTS",
         reason:
-          "The application is primarily medical privacy or space separation, so Forest’s dedicated Medical Track System is the strongest system family to investigate first.",
+          "The application is primarily medical privacy or space separation, so Forestâ€™s dedicated Medical Track System is the strongest system family to investigate first.",
         href: "/brands/forest-group/mts",
       };
     }
@@ -745,7 +702,7 @@ export default function HealthcareSpecificationChecker() {
               </p>
 
               <p className="mt-3 text-sm font-semibold text-white/75">
-                Total = width × cubicles + depth ×
+                Total = width Ã— cubicles + depth Ã—
                 (cubicles + 1)
               </p>
             </div>
@@ -1117,7 +1074,7 @@ export default function HealthcareSpecificationChecker() {
             onClick={handleReview}
             className="inline-flex min-h-12 items-center rounded-full bg-[#B8F23D] px-7 font-bold text-[#080A09] transition hover:bg-[#C8FF52]"
           >
-            Review this requirement →
+            Review this requirement â†’
           </button>
 
           <button
@@ -1186,7 +1143,7 @@ export default function HealthcareSpecificationChecker() {
                   href={systemDirection.href}
                   className="mt-6 inline-flex font-semibold text-[#B8F23D]"
                 >
-                  View system guide →
+                  View system guide â†’
                 </Link>
               </article>
 
@@ -1230,7 +1187,7 @@ export default function HealthcareSpecificationChecker() {
                   href="/quote/postcode"
                   className="mt-6 inline-flex font-semibold text-[#B8F23D]"
                 >
-                  Start TrackFit enquiry →
+                  Start TrackFit enquiry â†’
                 </Link>
               </article>
             </div>
@@ -1254,7 +1211,7 @@ export default function HealthcareSpecificationChecker() {
                     </p>
 
                     <p className="mt-1 text-xl font-semibold">
-                      {answers.lengthA || "0"} m ×{" "}
+                      {answers.lengthA || "0"} m Ã—{" "}
                       {calculation.quantity}
                     </p>
                   </div>
@@ -1265,7 +1222,7 @@ export default function HealthcareSpecificationChecker() {
                     </p>
 
                     <p className="mt-1 text-xl font-semibold">
-                      {answers.lengthB || "0"} m ×{" "}
+                      {answers.lengthB || "0"} m Ã—{" "}
                       {calculation.quantity + 1}
                     </p>
                   </div>
@@ -1346,7 +1303,7 @@ export default function HealthcareSpecificationChecker() {
                 href={emailHref}
                 className="inline-flex min-h-12 items-center rounded-full border border-[#B8F23D]/35 px-6 font-semibold text-[#B8F23D] transition hover:bg-[#B8F23D]/10"
               >
-                Open in email →
+                Open in email â†’
               </a>
             </div>
 

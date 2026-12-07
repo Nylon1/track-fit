@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { calculateBrackets } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 import { ToolResultActions } from "@/components/tools/ToolResultActions";
@@ -21,51 +22,10 @@ export function BracketPlacementCalculator() {
   const [maxSpacing, setMaxSpacing] = useState(60);
   const [joinPositions, setJoinPositions] = useState<number[]>([]);
 
-  const result = useMemo(() => {
-    const safeLength = Math.max(0, trackLength);
-    const left = Math.min(endAllowance, safeLength / 2);
-    const right = Math.max(left, safeLength - endAllowance);
-    const usableSpan = Math.max(0, right - left);
-
-    const intervalCount = Math.max(
-      1,
-      Math.ceil(usableSpan / Math.max(1, maxSpacing)),
-    );
-
-    const actualSpacing = usableSpan / intervalCount;
-
-    const positions = Array.from(
-      { length: intervalCount + 1 },
-      (_, index) => roundToOne(left + actualSpacing * index),
-    );
-
-    const joinSupportOffset = 8;
-
-    const joinSupports = joinPositions.flatMap((join) => [
-      Math.max(left, roundToOne(join - joinSupportOffset)),
-      Math.min(right, roundToOne(join + joinSupportOffset)),
-    ]);
-
-    const merged = [...positions, ...joinSupports]
-      .filter((position) => position >= 0 && position <= safeLength)
-      .sort((a, b) => a - b)
-      .filter(
-        (position, index, values) =>
-          index === 0 || Math.abs(position - values[index - 1]) >= 2,
-      );
-
-    return {
-      positions: merged,
-      bracketCount: merged.length,
-      actualSpacing: roundToOne(actualSpacing),
-      usableSpan: roundToOne(usableSpan),
-    };
-  }, [
-    endAllowance,
-    joinPositions,
-    maxSpacing,
-    trackLength,
-  ]);
+  const result = useMemo(
+    () => calculateBrackets(trackLength, endAllowance, maxSpacing, joinPositions),
+    [endAllowance, joinPositions, maxSpacing, trackLength],
+  );
 
   const addJoin = () => {
     const suggested =
