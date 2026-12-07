@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
 
 type MotorPreference =
   | "standard"
@@ -578,7 +579,7 @@ export default function CurtainWeightMotorSelector() {
   };
 
   const emailHref =
-    `mailto:enquiries@curtaintrackfitters.com?subject=${encodeURIComponent(
+    `mailto:enquiries@curtainsuk.com?subject=${encodeURIComponent(
       "Motorised curtain-track planning enquiry",
     )}&body=${encodeURIComponent(
       summaryText,
@@ -586,6 +587,7 @@ export default function CurtainWeightMotorSelector() {
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+      <ToolEnquiry snapshot={{ tool:"curtain-weight-motor-selector", inputs:{unit:"m", ...answers}, estimates:{calculation, recommendation}, outstanding:warnings }} />
       <div className="grid gap-6">
         <div className={sectionClass}>
           <div className="flex items-center gap-4">

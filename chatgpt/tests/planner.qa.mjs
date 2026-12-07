@@ -9,9 +9,15 @@ const run = (tool, input) => catalogue[tool].run(input);
 const plan = input => run("calculate_track_plan", input);
 const value = (result, key) => result.sections.flatMap(s => s.rows).find(r => r.label === key)?.value;
 const token = "b".repeat(64);
+const draft = "s".repeat(80);
+const submitted = [];
 let server, origin, mcp;
 before(async () => {
-  server = createGateway({ token }).listen(0, "127.0.0.1");
+  server = createGateway({ token, enquiry:async input=>{
+    if (input.action==="prepare") { submitted.push(input.snapshot); return {draft}; }
+    if (input.draft!==draft || input.consent!==true) return {error:"Missing consent"};
+    return {received:true,reference:"TF-QA-UNIT",emailAccepted:false};
+  } }).listen(0, "127.0.0.1");
   await new Promise(resolve => server.once("listening",resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
   mcp = new Client({ name:"trackfit-qa",version:"0.1.0" });
@@ -101,10 +107,11 @@ test("healthcare brief handles shared cubicles and incomplete review", () => {
 
 test("MCP discovery, UI resource, structured results and HTTP access controls", async () => {
   const { tools } = await mcp.listTools();
-  assert.equal(tools.length,7);
-  assert.ok(tools.every(t => t.annotations?.readOnlyHint === true));
+  assert.equal(tools.length,10);
+  assert.ok(tools.filter(t=>t.name!=="submit_enquiry").every(t => t.annotations?.readOnlyHint === true));
+  assert.deepEqual(tools.find(t=>t.name==="submit_enquiry")._meta.ui.visibility,["app"]);
   assert.equal(tools.find(t => t.name === "show_track_plan")._meta.ui.resourceUri,resourceUri);
-  assert.ok(!tools.some(t => /motor/i.test(t.name)));
+  assert.ok(tools.some(t => /motorised_track_requirements/.test(t.name)));
   const { contents } = await mcp.readResource({ uri:resourceUri });
   assert.match(contents[0].mimeType,/profile=mcp-app/);
   assert.match(contents[0].text,/Curtain track planner/);
@@ -117,8 +124,47 @@ test("MCP discovery, UI resource, structured results and HTTP access controls", 
   assert.equal(hidden.status,404);
   assert.equal((await fetch(origin + "/qa/wrong/mcp",{ method:"POST" })).status,404);
   assert.equal((await fetch(`${origin}/qa/${token}/mcp`,{ method:"POST",headers:{ Origin:"https://another.example" } })).status,403);
-  const tooLarge = await fetch(`${origin}/qa/${token}/calculate`,{ method:"POST",headers:{ "Content-Type":"application/json" },body:JSON.stringify("a".repeat(16500)) });
+  const tooLarge = await fetch(`${origin}/qa/${token}/calculate`,{ method:"POST",headers:{ "Content-Type":"application/json" },body:JSON.stringify({value:"a".repeat(3100001)}) });
   assert.equal(tooLarge.status,413);
+});
+
+test("the quote form captures the latest revised bay with pending delivery distinct from receipt", async () => {
+  const browser = await chromium.launch({channel:"chrome"});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:850}});
+    page.setDefaultTimeout(7500);
+    await page.goto(`${origin}/qa/${token}/`);
+    await page.getByRole("combobox",{name:"Layout",exact:true}).selectOption("bay");
+    await page.getByRole("textbox",{name:"Bay sections",exact:true}).fill("100, 210, 120");
+    await page.getByRole("combobox",{name:"Curtain heading",exact:true}).selectOption("wave");
+    await page.getByText("Extensions, fabric and clearances",{exact:true}).click();
+    await page.getByRole("spinbutton",{name:"Left extension (cm)",exact:true}).fill("15");
+    await page.getByRole("spinbutton",{name:"Right extension (cm)",exact:true}).fill("25");
+    await page.getByRole("button",{name:"Calculate",exact:true}).click();
+    await page.getByText("Estimated track run",{exact:true}).locator("..").getByText("470 cm",{exact:true}).waitFor();
+    await page.getByRole("spinbutton",{name:"Right extension (cm)",exact:true}).fill("30");
+    await page.getByRole("button",{name:"Request a Free Quote",exact:true}).click();
+    const quote=page.getByRole("region",{name:"TrackFit enquiry"});
+    await quote.getByRole("heading",{name:"Request a Free Quote",exact:true}).waitFor();
+    assert.equal(submitted.at(-1).inputs.rightExtension.value,30);
+    assert.equal(submitted.at(-1).inputs.heading,"wave");
+    assert.match(JSON.stringify(submitted.at(-1).estimates),/475 cm/);
+    assert.match(JSON.stringify(submitted.at(-1).estimates),/950 cm/);
+    assert.match(JSON.stringify(submitted.at(-1).estimates),/65 cm/);
+    assert.match(JSON.stringify(submitted.at(-1).estimates),/345 cm/);
+    for(const [label,value] of [["Full name","Synthetic QA"],["Email address","synthetic@example.test"],["International telephone","+971 50 555 0100"],["City or town","دبي"]]) await quote.getByRole("textbox",{name:label,exact:true}).fill(value);
+    await quote.getByRole("combobox",{name:"Country",exact:true}).selectOption("AE");
+    await quote.getByRole("combobox",{name:"Customer type",exact:true}).selectOption("Residential");
+    await quote.getByRole("combobox",{name:"Service required",exact:true}).selectOption("Supply and delivery");
+    await quote.getByRole("button",{name:"Review enquiry",exact:true}).click();
+    await quote.getByRole("button",{name:"Submit Enquiry",exact:true}).click();
+    await quote.getByText("Confirm permission before submitting.",{exact:true}).waitFor();
+    await quote.getByRole("checkbox",{name:/I agree/}).check();
+    await quote.getByRole("button",{name:"Submit Enquiry",exact:true}).click();
+    await quote.getByText("Reference: TF-QA-UNIT",{exact:true}).waitFor();
+    assert.ok(await quote.getByText("Your enquiry is recorded. Email delivery is pending.",{exact:true}).isVisible());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  } finally { await browser.close(); }
 });
 
 test("browser preview edits, switches units, retains values across tools and fits on mobile", async () => {

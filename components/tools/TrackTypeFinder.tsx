@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
 import { findTrackType, type Opening, type Mounting, type Heading, type CurtainLoad, type TrackNeed } from "@/lib/tools/track-type";
 import { useMemo, useState } from "react";
 
@@ -63,6 +64,7 @@ export function TrackTypeFinder() {
 
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_430px]">
+      <ToolEnquiry snapshot={{ tool:"curtain-track-type-finder", inputs:{opening, mounting, heading, curtainLoad, trackNeed}, estimates:recommendation, outstanding:recommendation.cautions }} />
       <div className="space-y-8">
         <section className="rounded-[30px] border border-white/10 bg-white/[0.035] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B8F23D]">

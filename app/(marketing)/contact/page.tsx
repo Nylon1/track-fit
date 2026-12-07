@@ -52,7 +52,7 @@ export default function ContactPage() {
               </a>
 
               <a
-                href="mailto:enquiries@curtaintrackfitters.com"
+                href="mailto:enquiries@curtainsuk.com"
                 className="tf-service-secondary-button"
               >
                 Email our team
@@ -87,10 +87,10 @@ export default function ContactPage() {
                 </dt>
                 <dd className="mt-2 break-words">
                   <a
-                    href="mailto:enquiries@curtaintrackfitters.com"
+                    href="mailto:enquiries@curtainsuk.com"
                     className="text-lg font-semibold text-[#F4F1E8] transition hover:text-[#B8F23D] sm:text-xl"
                   >
-                    enquiries@curtaintrackfitters.com
+                    enquiries@curtainsuk.com
                   </a>
                 </dd>
               </div>

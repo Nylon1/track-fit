@@ -1,6 +1,8 @@
 import { App } from "@modelcontextprotocol/ext-apps";
 import type { Result } from "./planner";
 import type { Measure } from "./schema";
+import type { Snapshot } from "../../lib/enquiries/contract";
+import { mountEnquiry, type Receipt } from "../../lib/enquiries/form";
 
 type InputUnit = "mm" | "cm" | "m" | "in" | "ft";
 const unitScale = { mm: 0.1, cm: 1, m: 100, in: 2.54, ft: 30.48 };
@@ -94,6 +96,16 @@ const modes = {
       choice("fireEvidence","Fire evidence",verify), choice("infectionControl","Infection-control review",verify), choice("drawingsAvailable","Current drawings",verify),
     ],
   },
+  motor: {
+    label:"Motorised",title:"Record motorised requirements",tool:"capture_motorised_track_requirements",
+    main:[
+      length("trackLength","Full track run"),choice("shape","Track shape",shapes),choice("mounting","Mounting",mounting),
+      choice("heading","Heading",headings),choice("layers","Track arrangement",layers),count("bends","Number of bends"),
+      count("curtainWeightKg","Moving curtain weight (kg)"),
+      choice("power","Power preference",[["mains","Mains"],["battery","Battery"],["unsure","Unsure"]]),
+      choice("control","Control preference",[["remote","Remote"],["app","App"],["automation","Building automation"],["unsure","Unsure"]]),
+    ],
+  },
 } satisfies Record<string,{label:string; title:string; tool:string; main:Field[]; advanced?:Field[]}>;
 
 type Mode = keyof typeof modes;
@@ -105,7 +117,7 @@ const status = document.querySelector<HTMLElement>("#status")!;
 const units = document.querySelector<HTMLSelectElement>("#units")!;
 const calculate = document.querySelector<HTMLButtonElement>("#calculate")!;
 const expand = document.querySelector<HTMLButtonElement>("#expand")!;
-const quote = "https://www.curtaintrackfitters.com/quote/postcode";
+const quote = "https://www.curtaintrackfitters.com/enquire";
 const motor = "https://www.curtaintrackfitters.com/motorised-curtain-tracks";
 const browserPreview = Boolean(document.querySelector('meta[name="trackfit-browser-preview"]'));
 const app = browserPreview ? undefined : new App({ name: "TrackFit Curtain Track Planner", version: "0.1.0" });
@@ -117,6 +129,10 @@ let display: "inline" | "fullscreen" = "inline";
 let advancedOpen = false;
 let revision = 0;
 let dirty = false;
+let contextTimer: number;
+const enquiryPanel=document.querySelector<HTMLElement>("#enquiry-panel")!;
+const plannerPanel=document.querySelector<HTMLElement>("#planner-panel")!;
+type EnquiryState = {view:"enquiry";snapshot?:Snapshot;draft?:string;handover?:string;error?:string};
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, content = "", className = "") {
   const node = document.createElement(tag);
@@ -330,6 +346,14 @@ fields.oninput = () => {
   dirty = true;
   if (outcomes.has(active)) status.textContent = "Measurements changed. Recalculate to update the plan.";
   toggleFields();
+  if (app && active === "plan") {
+    clearTimeout(contextTimer);
+    contextTimer=window.setTimeout(()=>{
+      if (active !== "plan") return;
+      try { void app.updateModelContext({structuredContent:{trackfitPlan:input(),state:"Latest edited planner measurements, not yet confirmed for manufacture"}}).catch(()=>{}); }
+      catch {}
+    },350);
+  }
 };
 form.onsubmit = async event => {
   event.preventDefault();
@@ -372,11 +396,73 @@ const open = (url: string) => {
   }).catch(() => { status.textContent = `Visit ${url}`; });
   else window.open(url,"_blank","noopener,noreferrer");
 };
-document.querySelector<HTMLButtonElement>("#quote")!.onclick = () => open(quote);
+async function requestTool<T>(tool:string, payload:Input):Promise<T> {
+  if (app) {
+    const result=await app.callServerTool({name:tool,arguments:payload});
+    const data=result.structuredContent as T & {error?:string;view?:string;draft?:string};
+    if (!data || result.isError) throw new Error(data?.error || "The request could not be confirmed.");
+    if (data.view === "enquiry" && typeof result._meta?.draft === "string") data.draft=result._meta.draft;
+    return data;
+  }
+  const base=location.pathname.endsWith("/") ? location.pathname : location.pathname+"/";
+  const response=await fetch(base+"calculate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tool,input:payload})});
+  const value=await response.json();
+  if (!response.ok || (!value.view && value.error)) throw new Error(value.error || "The request could not be confirmed.");
+  return value;
+}
+
+function displayEnquiry(state:EnquiryState, fresh:() => Promise<EnquiryState>) {
+  plannerPanel.hidden=true;
+  enquiryPanel.hidden=false;
+  mountEnquiry(enquiryPanel,{
+    snapshot:state.snapshot,draft:state.draft ?? draftFromLink(state.handover),
+    prepare:async ()=>{
+      const result=await fresh();
+      const draft=result.draft ?? draftFromLink(result.handover);
+      if (!draft) throw new Error(result.error || "The enquiry draft could not be prepared.");
+      return draft;
+    },
+    submit:({draft,submissionId,contact,planConfirmed,consent,honeypot,photos})=>
+      requestTool<Receipt>("submit_enquiry",{draft,submissionId,contact,planConfirmed,consent,honeypot,photos}),
+    fallback:draft=>open(quote+"#draft="+encodeURIComponent(draft)),
+    close:()=>{enquiryPanel.hidden=true; plannerPanel.hidden=false; document.querySelector<HTMLButtonElement>("#quote")?.focus();},
+  });
+}
+
+function draftFromLink(link?:string) {
+  if (!link) return;
+  return new URLSearchParams(new URL(link,quote).hash.slice(1)).get("draft") ?? undefined;
+}
+
+document.querySelector<HTMLButtonElement>("#quote")!.onclick=async () => {
+  const button=document.querySelector<HTMLButtonElement>("#quote")!;
+  try {
+    button.disabled=true;
+    const latest=input();
+    const tool=config().tool;
+    const planMode=active === "plan";
+    let snapshot:Snapshot;
+    if (planMode) snapshot={tool,inputs:latest};
+    else {
+      const computed=await requestTool<Result>(tool,latest);
+      snapshot={tool,inputs:latest,estimates:computed.sections,outstanding:computed.notes};
+    }
+    const request=()=>requestTool<EnquiryState>("show_enquiry_form",planMode ? {snapshot,plan:latest} : {snapshot});
+    const state=await request();
+    displayEnquiry(state,request);
+  } catch (error) { status.textContent=(error as Error).message; }
+  finally {button.disabled=false;}
+};
 document.querySelector<HTMLButtonElement>("#motorised")!.onclick = () => open(motor);
 
 if (app) {
   app.ontoolresult = response => {
+    const detail=response.structuredContent as EnquiryState|undefined;
+    if (detail?.view === "enquiry") {
+      displayEnquiry({...detail,draft:typeof response._meta?.draft === "string" ? response._meta.draft : undefined},
+        ()=>requestTool<EnquiryState>("show_enquiry_form",{snapshot:detail.snapshot}));
+      return;
+    }
     const result = response.structuredContent as Result | undefined;
     if (!result?.inputs) return;
     const data = { ...result.inputs } as Input;

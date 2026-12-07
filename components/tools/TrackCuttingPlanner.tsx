@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
 import { createCutPlan, type RequiredPiece } from "@/lib/tools/cutting";
 import { useMemo, useState } from "react";
 
@@ -107,6 +108,7 @@ export function TrackCuttingPlanner() {
 
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_450px]">
+      <ToolEnquiry snapshot={{ tool:"curtain-track-cutting-planner", inputs:{unit:"cm", stockLength, cutAllowance, pieces}, estimates:result, outstanding:["Confirm cutting allowance and track tolerances before cutting."] }} />
       <div className="space-y-8">
         <section className="rounded-[30px] border border-white/10 bg-white/[0.035] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B8F23D]">

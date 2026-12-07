@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
 import { useMemo, useState } from "react";
 
 import { AnimatedNumber } from "@/components/tools/AnimatedNumber";
@@ -163,6 +164,7 @@ export function TrackLengthCalculator() {
 
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_430px]">
+      <ToolEnquiry snapshot={{ tool:"curtain-track-length-calculator", inputs:{unit:"cm", windowType, openingWidth, heading:curtainStyle, preset, leftExtension, rightExtension}, estimates:{trackLength, recommendation}, outstanding:["Check the fixing surface and the installation line."] }} />
       <div className="space-y-8">
         <section className="rounded-[30px] border border-white/10 bg-white/[0.035] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B8F23D]">

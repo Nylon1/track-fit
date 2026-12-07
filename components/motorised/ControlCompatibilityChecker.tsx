@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -183,6 +185,7 @@ export default function ControlCompatibilityChecker() {
 
   return (
     <div className="rounded-[34px] border border-white/10 bg-[#0E100F] p-5 sm:p-8">
+      <ToolEnquiry snapshot={{tool:"motorised-control-selector",inputs:{goal, property},estimates:result,outstanding:["Verify the complete system and site conditions with TrackFit."]}} />
       <div className="grid gap-9 lg:grid-cols-[0.92fr_1.08fr]">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#B8F23D]">

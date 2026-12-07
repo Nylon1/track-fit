@@ -89,8 +89,8 @@ export default function TermsPage() {
 
               <p>
                 <strong>Email:</strong>{" "}
-                <a href="mailto:enquiries@curtaintrackfitters.com">
-                  enquiries@curtaintrackfitters.com
+                <a href="mailto:enquiries@curtainsuk.com">
+                  enquiries@curtainsuk.com
                 </a>
               </p>
 
@@ -476,8 +476,8 @@ export default function TermsPage() {
             </p>
 
             <p>
-              <a href="mailto:enquiries@curtaintrackfitters.com">
-                enquiries@curtaintrackfitters.com
+              <a href="mailto:enquiries@curtainsuk.com">
+                enquiries@curtainsuk.com
               </a>
             </p>
 

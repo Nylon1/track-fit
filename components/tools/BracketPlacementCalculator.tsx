@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
 import { calculateBrackets } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
@@ -72,6 +73,7 @@ export function BracketPlacementCalculator() {
 
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_440px]">
+      <ToolEnquiry snapshot={{ tool:"bracket-placement-calculator", inputs:{unit:"cm", trackLength, mounting, trackShape, endAllowance, maxSpacing, joinPositions}, estimates:result, outstanding:["Confirm exact product spacing and support before drilling."] }} />
       <div className="space-y-8">
         <section className="rounded-[30px] border border-white/10 bg-white/[0.035] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B8F23D]">

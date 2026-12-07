@@ -7,9 +7,9 @@ import {
 import { createCutPlan } from "../../lib/tools/cutting";
 import { findFixing } from "../../lib/tools/fixing";
 import { findTrackType } from "../../lib/tools/track-type";
-import { bracketSchema, centimetres, cutSchema, fixingSchema, healthcareSchema, typeSchema, type Measure, type PlanInput } from "./schema";
+import { bracketSchema, centimetres, cutSchema, fixingSchema, healthcareSchema, motorRequirementsSchema, typeSchema, type Measure, type PlanInput } from "./schema";
 
-export const quoteUrl = "https://www.curtaintrackfitters.com/quote/postcode";
+export const quoteUrl = "https://www.curtaintrackfitters.com/enquire";
 export const motorUrl = "https://www.curtaintrackfitters.com/motorised-curtain-tracks";
 export const toolsUrl = "https://www.curtaintrackfitters.com/tools";
 
@@ -101,7 +101,7 @@ export function calculatePlan(input: PlanInput): Result {
     }
     const w = calculateCurtainWidth(track, input.fullness ?? 2, arrangement);
     sections.push({ title: "Curtain width", rows: [
-      row("Total planning width", cm(w.totalFinishedWidth)), row("Width per curtain", cm(w.eachCurtainWidth)),
+      row("Total planning width", cm(w.totalFinishedWidth)), row("Width per curtain", cm(w.eachCurtainWidth)),row("Fullness",`${input.fullness ?? 2}×`),
     ] });
   }
 
@@ -251,4 +251,17 @@ export function planHealthcare(input: z.infer<typeof healthcareSchema>): Result 
 export function summary(result: Result) {
   return [result.title, ...result.sections.flatMap(section => [section.title, ...section.rows.map(({ label, value }) => `${label}: ${value}`)]),
     ...result.notes, `TrackFit fitting review: ${quoteUrl}`].join("\n");
+}
+
+export function captureMotorRequirements(input:z.infer<typeof motorRequirementsSchema>):Result {
+  const measurements = [
+    ...(input.trackLength !== undefined ? [row("Requested track run",cm(centimetres(input.trackLength)))] : []),
+    ...(input.curtainWeightKg !== undefined ? [row("Customer-stated moving curtain weight",`${input.curtainWeightKg} kg`)] : []),
+    ...(input.bends !== undefined ? [row("Bend count",count(input.bends))] : []),
+    ...Object.entries(input).filter(([key]) => ["shape","mounting","power","control","heading","layers"].includes(key)).map(([key,value])=>row(key,String(value))),
+  ];
+  return review("Motorised track requirements",[
+    "The installer or manufacturer should check the exact system, run length, all bends, fixing, moving load and power requirements.",
+    "Share this brief for a specification or supply enquiry. Motor and control compatibility depends on the exact manufacturer and product.",
+  ], measurements.length ? [{title:"Recorded project requirements",rows:measurements}] : []);
 }

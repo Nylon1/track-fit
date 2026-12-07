@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
 import { findFixing, type Mounting, type Surface, type Load, type TrackShape } from "@/lib/tools/fixing";
 import { useMemo, useState } from "react";
 
@@ -50,6 +51,7 @@ export function FixingFinder() {
 
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_430px]">
+      <ToolEnquiry snapshot={{ tool:"curtain-track-fixing-finder", inputs:{mounting, surface, load, trackShape}, estimates:recommendation, outstanding:["Check the substrate, concealed services and the exact fixing requirements."] }} />
       <div className="space-y-8">
         <section className="rounded-[30px] border border-white/10 bg-white/[0.035] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B8F23D]">

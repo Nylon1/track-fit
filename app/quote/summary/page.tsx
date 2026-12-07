@@ -179,6 +179,7 @@ export default function SummaryPage() {
   const [status, setStatus] =
     useState<SubmissionStatus>("idle");
 
+  const [consent, setConsent] = useState(false);
   const [submitError, setSubmitError] =
     useState("");
 
@@ -318,6 +319,7 @@ export default function SummaryPage() {
       ...summary,
       contact: summary.contact,
       clientSubmissionId,
+      consent,
       source: "website_quote",
       landingPage: window.sessionStorage.getItem("trackfit-landing-page") || window.location.href,
       utmSource: window.sessionStorage.getItem("trackfit-utm-source") || undefined,
@@ -980,6 +982,11 @@ export default function SummaryPage() {
               </p>
             )}
 
+            <label className="tf-summary-submit-consent">
+              <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />
+              {" I agree that TrackFit and CurtainsUK can use these details and photographs to review and reply to my enquiry."}
+              {" "}<a href="/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
+            </label>
             <motion.button
               type="button"
               className={[
@@ -997,7 +1004,7 @@ export default function SummaryPage() {
                 .filter(Boolean)
                 .join(" ")}
               disabled={
-                !summary.contact ||
+                !summary.contact || !consent ||
                 isSubmitting ||
                 status === "success"
               }

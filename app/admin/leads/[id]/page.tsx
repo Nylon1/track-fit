@@ -138,6 +138,25 @@ export default async function LeadPage({
                 </div>
               ))}
             </dl>
+            {lead.country_code && (
+              <dl className="detail-list">
+                <div><dt>Country</dt><dd>{new Intl.DisplayNames("en",{type:"region"}).of(lead.country_code)}</dd></div>
+                <div><dt>City or town</dt><dd>{lead.city || "Not supplied"}</dd></div>
+                <div><dt>Company</dt><dd>{lead.company_name || "Not supplied"}</dd></div>
+                <div><dt>Customer type</dt><dd>{lead.customer_type}</dd></div>
+                <div><dt>Service</dt><dd>{lead.service_requested}</dd></div>
+                <div><dt>Tool</dt><dd>{lead.source_tool}</dd></div>
+                <div><dt>Consent recorded</dt><dd>{lead.consent_at ? date(lead.consent_at) : "Not recorded"}</dd></div>
+                <div><dt>Notification status</dt><dd>{lead.mail_status || "Legacy record"}</dd></div>
+                <div><dt>Regional partner</dt><dd>{lead.regional_partner || "Unassigned"}</dd></div>
+              </dl>
+            )}
+            {lead.structured_plan !== null && lead.structured_plan !== undefined && (
+              <details className="customer-notes">
+                <summary>Submitted plan, estimates and assumptions</summary>
+                <pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify(lead.structured_plan,null,2)}</pre>
+              </details>
+            )}
             {lead.customer_notes && (
               <div className="customer-notes">
                 <h3>Customer notes</h3>

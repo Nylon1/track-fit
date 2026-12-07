@@ -165,10 +165,10 @@ export default function SiteFooter() {
               </a>
 
               <a
-                href="mailto:enquiries@curtaintrackfitters.com"
+                href="mailto:enquiries@curtainsuk.com"
                 className="block break-all text-sm text-white/55 transition hover:text-[#B8F23D]"
               >
-                enquiries@curtaintrackfitters.com
+                enquiries@curtainsuk.com
               </a>
             </div>
 

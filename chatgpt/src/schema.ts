@@ -102,3 +102,12 @@ export const healthcareSchema = z.strictObject({
   infectionControl: verified.optional(),
   drawingsAvailable: verified.optional(),
 }).describe("Enter project geometry and yes/no review flags only. Do not provide patient information, identifiable photos or contact details.");
+
+export const motorRequirementsSchema = z.strictObject({
+  trackLength:positive.optional(), shape:trackShape.optional(), mounting:mounting.optional(),
+  heading:heading.optional(), layers:z.enum(["single","double"]).optional(),
+  power:z.enum(["mains","battery","unsure"]).optional(),
+  control:z.enum(["remote","app","automation","unsure"]).optional(),
+  curtainWeightKg:z.number().positive().max(400).optional(),
+  bends:z.number().int().min(0).max(12).optional(),
+});

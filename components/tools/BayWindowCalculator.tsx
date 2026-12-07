@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { calculateBayRun } from "@/lib/tools/planning";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
+import { calculateBayRun, calculateCurtainWidth, calculateStack } from "@/lib/tools/planning";
 import { useMemo, useState } from "react";
 
 type Mounting = "ceiling" | "wall";
@@ -132,6 +133,7 @@ export function BayWindowCalculator() {
 
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_440px]">
+      <ToolEnquiry snapshot={{ tool:"bay-window-calculator", inputs:{unit:"cm", geometry:"bay", layout, baySections:sections, leftExtension, rightExtension, mounting, heading}, estimates:{totalTrackLength, sectionTotal, recommendation, headingAdvice, ...(heading === "wave" ? {flatWidth:calculateCurtainWidth(totalTrackLength,2,"pair").totalFinishedWidth, stack:calculateStack(totalTrackLength,"wave","medium","pair"), fullness:2} : {})}, outstanding:["Run length is a planning estimate. Final fixing-line measurements and bend shape require fitter review.","Supplementary wave estimates assume 2× fullness, a pair and medium fabric bulk."] }} />
       <div className="space-y-8">
         <section className="rounded-[30px] border border-white/10 bg-white/[0.035] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B8F23D]">

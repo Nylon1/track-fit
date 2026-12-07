@@ -338,10 +338,10 @@ export default function SiteHeader() {
           </div>
           <div className="flex items-center gap-5">
             <a
-              href="mailto:enquiries@curtaintrackfitters.com"
+              href="mailto:enquiries@curtainsuk.com"
               className="text-white/42 transition hover:text-white"
             >
-              enquiries@curtaintrackfitters.com
+              enquiries@curtainsuk.com
             </a>
             <a
               href="tel:08007720367"

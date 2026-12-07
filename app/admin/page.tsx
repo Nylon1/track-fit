@@ -40,8 +40,8 @@ export default async function Dashboard() {
       "Surveys booked",
       leads.filter((x) => x.status === "survey_booked").length,
     ],
-    ["Quotes sent", leads.filter((x) => x.status === "quote_sent").length],
-    ["Won jobs", leads.filter((x) => x.status === "won").length],
+    ["Quotes sent", leads.filter((x) => ["quote_sent","quotation_sent"].includes(x.status)).length],
+    ["Won jobs", leads.filter((x) => ["won","accepted"].includes(x.status)).length],
     [
       "Total quoted value",
       new Intl.NumberFormat("en-GB", {
@@ -59,6 +59,7 @@ export default async function Dashboard() {
         <div>
           <p className="admin-kicker">TrackFit pipeline</p>
           <h1>Overview</h1>
+          <Link className="back-link" href="/admin/enquiry-overview">Enquiries by country and tool</Link>
         </div>
         <Link className="admin-primary" href="/admin/leads">
           Manage leads

@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
 import { calculateHealthcareRun } from "@/lib/tools/planning";
 
 type LayoutType =
@@ -375,12 +376,13 @@ export default function HealthcareSpecificationChecker() {
     }
   };
 
-  const emailHref = `mailto:enquiries@curtaintrackfitters.com?subject=${encodeURIComponent(
+  const emailHref = `mailto:enquiries@curtainsuk.com?subject=${encodeURIComponent(
     "Healthcare curtain-track specification enquiry",
   )}&body=${encodeURIComponent(summaryText)}`;
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+      <ToolEnquiry snapshot={{ tool:"healthcare-curtain-track-specification-checker", inputs:{unit:"m", ...answers}, estimates:{calculation, systemDirection}, outstanding:warnings }} />
       <div className="grid gap-6">
         <div className={sectionClass}>
           <div className="flex items-center gap-4">

@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "chatgpt/dist/**",
     "next-env.d.ts",
   ]),
 ]);

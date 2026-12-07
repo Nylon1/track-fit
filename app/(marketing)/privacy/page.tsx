@@ -48,11 +48,17 @@ export default function PrivacyPage() {
           </p>
 
           <p className="tf-legal-updated">
-            Last updated: 18 July 2026
+            Last updated: 7 December 2026
           </p>
         </section>
 
         <article className="tf-legal-content tf-container">
+          <section>
+            <h2>Worldwide enquiries and the TrackFit ChatGPT app</h2>
+            <p>When you request a quote, TrackFit and CurtainsUK receive your contact and project details, country, consent and any photographs you choose to include. We use these to receive, assess and respond to your enquiry. Website and ChatGPT enquiries enter the same TrackFit enquiry system. Do not include patient information or photographs identifying people.</p>
+            <p>Supabase stores the enquiry and photographs in a private bucket. Resend sends the acknowledgement and internal notification. Vercel hosts the service. OpenAI operates the separate ChatGPT experience under its own privacy terms. Access to stored photographs is restricted to authorised staff. TrackFit does not automatically send your personal details to overseas suppliers or partners.</p>
+            <p>Encrypted plan handover links expire after one hour. We keep submitted enquiries for as long as needed to respond, manage the project and meet applicable obligations. We use aggregate enquiry counts by country, tool and service without customer names, contact details or private project information. To request access, correction or deletion, contact <a href="mailto:enquiries@curtainsuk.com">enquiries@curtainsuk.com</a>.</p>
+          </section>
           <section>
             <h2>1. Who we are</h2>
 
@@ -83,8 +89,8 @@ export default function PrivacyPage() {
 
               <p>
                 <strong>Email:</strong>{" "}
-                <a href="mailto:enquiries@curtaintrackfitters.com">
-                  enquiries@curtaintrackfitters.com
+                <a href="mailto:enquiries@curtainsuk.com">
+                  enquiries@curtainsuk.com
                 </a>
               </p>
 
@@ -382,8 +388,8 @@ export default function PrivacyPage() {
 
             <p>
               To exercise a right, email{" "}
-              <a href="mailto:enquiries@curtaintrackfitters.com">
-                enquiries@curtaintrackfitters.com
+              <a href="mailto:enquiries@curtainsuk.com">
+                enquiries@curtainsuk.com
               </a>
               .
             </p>

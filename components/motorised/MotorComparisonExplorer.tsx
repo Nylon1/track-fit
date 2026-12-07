@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolEnquiry } from "@/components/tools/ToolEnquiry";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -108,6 +110,7 @@ export default function MotorComparisonExplorer() {
 
   return (
     <div className="overflow-hidden rounded-[36px] border border-white/10 bg-[#0E100F]">
+      <ToolEnquiry snapshot={{tool:"motorised-motor-comparison",inputs:{...answers},estimates:shortlist,outstanding:["Verify the complete system and site conditions with TrackFit."]}} />
       <div className="border-b border-white/10 px-5 py-5 sm:px-8">
         <div className="flex items-center justify-between gap-4">
           <div>
