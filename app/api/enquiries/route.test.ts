@@ -13,6 +13,13 @@ import { POST } from "./route";
 
 const secret="a".repeat(64);
 const plan={tool:"bay-window-calculator",inputs:{rightExtension:30,heading:"wave"},estimates:{trackLength:475},assumptions:["2× fullness"]};
+const countryCases = [
+  ["GB","+44 20 7946 0123","SW1A 1AA"],["US","+1 202 555 0104","20001"],["CA","+1 416 555 0125","M5V 3L9"],
+  ["NL","+31 20 555 0100","1012 AB"],["DE","+49 30 555 0100","10115"],["AE","+971 50 555 0100",""],
+  ["SA","+966 50 555 0100","11564"],["QA","+974 3312 3456",""],["AU","+61 2 5550 0100","2000"],
+  ["PK","+92 300 5550100","54000"],["IN","+91 98765 01000","110001"],["JP","+81 3 5550 0100","100-0001"],
+  ["ZA","+27 21 555 0100","8001"],["BR","+55 11 95550 0100","01000-000"],
+];
 const request=(input:object,origin="http://localhost")=>new Request("http://localhost/api/enquiries",{method:"POST",headers:{origin,"Content-Type":"application/json"},body:JSON.stringify(input)});
 const makeSubmission=()=>({
   action:"submit",submissionId:"4c5129ac-1c66-4b98-9777-0e6158fe354a",draft:sealDraft({iat:Date.now()-2000,source:"chatgpt",snapshot:plan},secret),
@@ -28,6 +35,14 @@ beforeEach(()=>{
 afterEach(()=>vi.unstubAllEnvs());
 
 describe("POST /api/enquiries",()=>{
+  test.each(countryCases)("accepts a %s submission without measurements",async(country,phone,postcode)=>{
+    const submission = makeSubmission();
+    const contact = {...submission.contact,fullName:"森 瑠璃 / زینب",country,city:"Test city",phone,postcode,requirements:"نافذة جديدة · cortina"};
+    mocked.receive.mockResolvedValue({kind:"saved",reference:`TF-QA-${country}`,mail:"accepted"});
+    const response = await POST(request({...submission,contact,planConfirmed:false,draft:sealDraft({iat:Date.now()-2000,source:"website"},secret)}));
+    expect(await response.json()).toEqual({received:true,reference:`TF-QA-${country}`,emailAccepted:true});
+    expect(mocked.receive.mock.calls[0][1]).toMatchObject({source:"website",contact:{...contact,phone:phone.replace(/\s/g,"")},snapshot:undefined,planConfirmed:false});
+  });
   test("restores a website handover without exposing contact data",async ()=>{
     const response=await POST(request({action:"restore",draft:makeSubmission().draft}));
     expect(await response.json()).toEqual({snapshot:plan});
