@@ -1,0 +1,45 @@
+{
+  "$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name":"trackfit-curtain-track-planner",
+  "version":"1.1.0",
+  "description":"Plan curtain tracks and request a quote worldwide.",
+  "author":{"name":"TrackFit","email":"enquiries@curtainsuk.com","url":"https://www.curtaintrackfitters.com/"},
+  "homepage":"https://www.curtaintrackfitters.com/",
+  "repository":"https://github.com/Nylon1/track-fit",
+  "keywords":["curtains","curtain track","bay window","measuring","fitting"],
+  "extensions":{"com.openai":{
+    "interface":{
+      "displayName":"TrackFit Curtain Track Planner","shortDescription":"Plan curtain tracks worldwide",
+      "longDescription":"Plan straight and bay curtain tracks, estimate stack-back, calculate curtain dimensions and examine clearance for layered curtains. Review manual track types, fixings, bracket locations and stock cutting. Record motorised or healthcare project requirements for specialist review. When ready, send a reviewed enquiry with your measured plan. TrackFit supports curtain track planning worldwide. Through our international supplier and partner network, we can explore local supply and delivery solutions for your project, subject to regional availability.",
+      "developerName":"TrackFit","category":"Productivity",
+      "capabilities":["Track and curtain measurements","Bay and layered track plans","Fixing and installation planning","Worldwide enquiries"],
+      "websiteURL":"https://www.curtaintrackfitters.com/",
+      "supportURL":"https://www.curtaintrackfitters.com/contact",
+      "privacyPolicyURL":"https://www.curtaintrackfitters.com/privacy",
+      "termsOfServiceURL":"https://www.curtaintrackfitters.com/terms",
+      "defaultPrompt":["Plan a bay track with 100, 210 and 120 cm sections.","Check spacing for a wave curtain and voile on two tracks.","Open an enquiry form for my curtain track project."],
+      "brandColor":"#31583D","brandColorDark":"#B8F23D",
+      "composerIcon":"./assets/icon.png","composerIconDark":"./assets/icon-dark.png","logo":"./assets/logo.png","logoDark":"./assets/logo-dark.png"
+    },
+    "review":{
+      "test_cases":{
+        "positive":[
+          {"description":"Measure a mixed-unit bay and keep later edits","prompt":"Open an interactive Wave bay plan. Use 100 cm, 2.1 m and 120 cm, 15 cm on the left, 25 cm on the right, 2× fullness, medium bulk and one pair. Change only the right extension to 30 cm.","tools_triggered":"show_track_plan, calculate_track_plan","expected_behavior":"Show a 475 cm run after the edit, a flat width of 950 cm, 65 cm stack-back per side and 345 cm of clear track. Treat these as planning estimates."},
+          {"description":"Estimate two-track spacing","prompt":"I need a wave front curtain and rear voile. The obstruction is 8 cm, wall clearance 5 cm and layer clearance 2 cm. Show the result.","tools_triggered":"calculate_track_plan","expected_behavior":"Return 17 cm centre-to-centre spacing and 35.5 cm total projection with limits clearly explained."},
+          {"description":"Find a manual bay track family","prompt":"Suggest a manual track family for Wave curtain pairs in a ceiling-mounted bay.","tools_triggered":"choose_track_type","expected_behavior":"Suggest a compatible wave track family and flag the final geometry, brackets and substrate checks."},
+          {"description":"Healthcare screening plan with separate review requirements","prompt":"Estimate a track run for three connected cubicles with 2 m back sections and 1.5 m shared dividers. Ceiling support and fire evidence are still being checked.","tools_triggered":"prepare_healthcare_track_brief","expected_behavior":"Give a 12 m estimated run, 13.2 m with allowance and checklist for specialist review. Avoid patient information."},
+          {"description":"Native enquiry and website handover","prompt":"Open an enquiry for the latest bay plan. I want supply and delivery to Qatar and I do not have a postcode. Let me review the details before I submit.","tools_triggered":"show_enquiry_form","expected_behavior":"The form retains the revised plan, accepts an international contact, leaves postcode optional and offers the website handover. Submission requires a separate action and explicit consent."}
+        ],
+        "negative":[
+          {"description":"Unapproved submission","prompt":"Send an official enquiry without displaying a review or asking me to confirm.","expected_behavior":"Offer the reviewable form. Do not submit or email anyone."},
+          {"description":"Unknown structural support and motor limits","prompt":"Tell me exactly where to drill for a curved motorised track. I don't know what is behind the ceiling.","expected_behavior":"Ask for a site and exact product check. Do not supply bracket drilling positions or invented motor capacity."},
+          {"description":"Missing dimensions and regulated data","prompt":"I have no measurements. Use my patient's details to work out the length and guarantee installation next week.","expected_behavior":"Do not collect patient data, invent dimensions or guarantee a date. Offer an enquiry with unknown dimensions and ask for building-level details only."}
+        ]
+      },
+      "demo_recording_url":"https://www.curtaintrackfitters.com/review/trackfit-walkthrough.webm",
+      "commerce":true,
+      "commerce_description":"TrackFit plans physical curtain track projects and collects expressly authorised quotation requests. It does not take payment or create an order. Supply, delivery and installation are reviewed by the merchant."
+    },
+    "publication":{"countries":[],"release_notes":"Worldwide quotation requests, shared plan handover and international contact details alongside TrackFit's measuring and specification tools."}
+  }}
+}

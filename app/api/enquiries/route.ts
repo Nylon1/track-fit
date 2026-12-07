@@ -47,11 +47,17 @@ export async function POST(request:Request) {
     if (Date.now() - draft.iat < 700) return response({error:"Please review your enquiry before submitting."},429);
     const {contact,submissionId,planConfirmed,photos} = parsed.data;
     const tool = draft.snapshot?.tool ?? "general-enquiry";
-    if (!await admit(db,`submit:${gateway ? "gateway" : sourceIp(request)}`,gateway ? 80 : 15)
-      || !await admit(db,`contact:${contact.email.toLowerCase()}`,5)) return response({error:"Too many requests. Please try again later."},429);
-    await event(db,"reviewed",draft.source,tool,contact);
+    if (!await admit(db,`submit:${gateway ? "gateway" : sourceIp(request)}`,gateway ? 80 : 15)) return response({error:"Too many requests. Please try again later."},429);
     try {
-      const result = await receive(db,{submissionId,contact,source:draft.source,snapshot:draft.snapshot,planConfirmed:planConfirmed === true,photos});
+      const result = await receive(db,{
+        submissionId,contact,source:draft.source,snapshot:draft.snapshot,planConfirmed:planConfirmed === true,photos,
+        admitNew:async()=>{
+          if (!await admit(db,`contact:${contact.email.toLowerCase()}`,5)) return false;
+          await event(db,"reviewed",draft.source,tool,contact);
+          return true;
+        },
+      });
+      if (result.kind === "rate-limited") return response({error:"Too many requests. Please try again later."},429);
       if (result.kind !== "saved") {
         await event(db,"failed",draft.source,tool,contact);
         return response({error:result.kind === "conflict" ? "This submission was already used. Open a new enquiry to make further changes." : "One of the images is unsupported or too large."},result.kind === "conflict" ? 409 : 422);

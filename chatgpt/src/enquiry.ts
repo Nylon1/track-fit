@@ -28,8 +28,15 @@ export async function prepareEnquiry(api:EnquiryApi, input:z.output<typeof showS
   let snapshot = input.snapshot;
   if (input.plan) {
     const plan = calculatePlan(input.plan);
+    const tool = input.plan.geometry === "bay" || input.plan.baySections ? "bay-window-calculator"
+      : input.plan.layers === "double" ? "double-curtain-track-spacing-calculator"
+      : input.plan.fabricWidth !== undefined ? "curtain-fabric-calculator"
+      : input.plan.openingWidth !== undefined ? "curtain-track-length-calculator"
+      : input.plan.measuredDrop !== undefined ? "curtain-drop-calculator"
+      : input.plan.obstruction !== undefined || input.plan.wallClearance !== undefined || input.plan.extraClearance !== undefined ? "curtain-track-projection-calculator"
+      : "show_track_plan";
     snapshot = {
-      tool:snapshot?.tool ?? "show_track_plan",
+      tool:snapshot?.tool && snapshot.tool !== "calculate_track_plan" ? snapshot.tool : tool,
       inputs:input.plan,estimates:plan.sections,
       assumptions:plan.notes.filter(note=>note.startsWith("Planning assumptions")||note.includes("preset")),
       outstanding:plan.notes.filter(note=>!note.startsWith("Planning assumptions")&&!note.includes("preset")),

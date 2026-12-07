@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [{
+      source:"/mcp",
+      destination:"https://trackfit-planner-qa.vercel.app/mcp",
+    },{
+      source:"/.well-known/openai-apps-challenge",
+      destination:"https://trackfit-planner-qa.vercel.app/.well-known/openai-apps-challenge",
+    }];
+  },
   async redirects() {
     return [
       {

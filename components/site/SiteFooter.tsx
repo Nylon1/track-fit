@@ -185,7 +185,7 @@ export default function SiteFooter() {
             </div>
 
             <Link
-              href="/quote/postcode"
+              href="/enquire"
               className="mt-7 inline-flex min-h-12 items-center rounded-full bg-[#B8F23D] px-6 font-bold text-[#080A09] transition hover:scale-[1.02] hover:bg-[#C8FF52]"
             >
               Start your installation request

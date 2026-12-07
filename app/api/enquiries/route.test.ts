@@ -43,6 +43,13 @@ describe("POST /api/enquiries",()=>{
     mocked.receive.mockResolvedValue({kind:"saved",reference:"TF-QA-TEST",mail:"accepted",duplicate:true});
     for(let i=0;i<2;i++) expect((await POST(request(payload))).ok).toBe(true);
     expect(mocked.receive.mock.calls.every(([,data])=>data.submissionId===payload.submissionId)).toBe(true);
+    expect(mocked.admit.mock.calls.map(([,key])=>key)).toEqual(["submit:test-client","submit:test-client"]);
+  });
+  test("applies the per-contact limit only when creating an enquiry",async ()=>{
+    mocked.admit.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    mocked.receive.mockImplementation(async (_db,{admitNew})=>({kind:await admitNew() ? "saved" : "rate-limited"}));
+    expect((await POST(request(makeSubmission()))).status).toBe(429);
+    expect(mocked.admit.mock.calls.map(([,key])=>key)).toEqual(["submit:test-client","contact:test@example.test"]);
   });
   test("fails closed when persistence fails and never sends a success",async ()=>{
     mocked.receive.mockRejectedValue(new Error("Database unavailable"));

@@ -446,10 +446,10 @@ export default function SiteHeader() {
           </Link>
 
           <Link
-            href="/quote/postcode"
+            href="/enquire"
             className="hidden min-h-11 items-center justify-center gap-2 rounded-full bg-[#B8F23D] px-5 text-sm font-bold text-[#080A09] shadow-[0_10px_30px_rgba(184,242,61,0.16)] transition hover:scale-[1.02] hover:bg-[#C8FF52] sm:inline-flex"
           >
-            Start a quote
+            Request a quote
             <span aria-hidden="true">→</span>
           </Link>
 
@@ -619,11 +619,11 @@ export default function SiteHeader() {
             </p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <Link
-                href="/quote/postcode"
+                href="/enquire"
                 onClick={closeMenu}
                 className="flex min-h-12 items-center justify-center rounded-full bg-[#B8F23D] px-6 font-bold text-[#080A09]"
               >
-                Start your quote
+                Request a quote
               </Link>
               <a
                 href="tel:08007720367"

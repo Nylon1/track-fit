@@ -27,3 +27,28 @@ The TrackFit website and ChatGPT planner use the same enquiry intake. It records
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` from the website root. Run `npm test` from `chatgpt` for the MCP and widget tests. With a built website running, run `node tests/website-e2e.mjs http://localhost:4191` from `chatgpt`.
 
 The synthetic country fixtures cover the United Kingdom, United States, Canada, Netherlands, Germany, UAE, Saudi Arabia, Qatar, Australia, Pakistan, India, Japan, South Africa and Brazil. The browser suite exercises all 14 listed public tools, the Wave bay revision, attachment selection, a lost network response and retry with the same submission ID. Hosted delivery verification is performed separately with the designated CurtainsUK mailbox.
+
+## Production verification
+
+| Check | Result |
+|---|---|
+| Automated verification | 105 website tests, 10 gateway tests, TypeScript and production builds passed. Lint produced five warnings in existing files and zero errors. The production dependency audit reported zero known vulnerabilities. |
+| Website coverage | 14 individual tool journeys at a 390 px viewport. The UK postcode journey remained reachable. |
+| Qatar private photo | `TF-2026-000070` recorded the revised plan with a private photograph and no postcode. The same submission ID returned the same receipt. |
+| Desktop native ChatGPT | `TF-2026-000071` recorded a Wave bay after the right extension changed from 25 cm to 30 cm in the widget. The CRM recorded 475 cm track run, 950 cm flat width, 65 cm stack-back on each side and 345 cm clear track. |
+| Japan handover | `TF-2026-000072` restored the native plan on the website and recorded Tokyo as `東京`, retaining the ChatGPT source. |
+| Updated photo runtime | `TF-2026-000073` stored a private synthetic photograph after the image dependency upgrade. The retry regression covers a saved receipt at the contact limit and differently ordered plan fields. |
+| Verified sender and mail | Resend recorded delivery of the internal notification and customer acknowledgement for each synthetic QA enquiry. Both test deliveries used the designated CurtainsUK mailbox. |
+
+The native form was verified on desktop ChatGPT. At mobile width, the embedded widget and public website were tested in a browser. Physical iOS and Android ChatGPT clients still need testing. Forms use English labels and support Unicode and right-to-left customer text. The 14 country fixtures validate form rules. Live mail was tested using controlled synthetic Qatar and Japan journeys.
+
+## Live entry points and recovery
+
+- [Enquiry form](https://www.curtaintrackfitters.com/enquire)
+- [Production MCP](https://www.curtaintrackfitters.com/mcp) using Streamable HTTP
+- [Existing UK fitting quote](https://www.curtaintrackfitters.com/quote/postcode)
+- [Administration overview](https://www.curtaintrackfitters.com/admin/enquiry-overview)
+- [OpenAI Platform public review record](https://platform.openai.com/plugins/manage/plugin_asdk_app_6b16b1b582548191ade25c3225bc67cc)
+- [Private ChatGPT desktop QA conversation](https://chatgpt.com/c/6b16af44-7fd4-83ed-b308-be47aa87ad31)
+
+Website deployment `dpl_5Z3eDpaLdQCoe9t7pPtDZk2Cj95b` and MCP gateway deployment `dpl_8oQaNZuKj8PHUHgYaEdua94r7Gxo` serve the production integration. If rollback is needed, promote the previously healthy website deployment `dpl_5V1c1jtweKrwSVNiFDSDLqJQZCh6` or gateway deployment `dpl_4NLFw2Vna8KBEpuuDsq4o6uiNfRf` independently. Preserve recorded enquiries and the additive database migration. Recheck the branded MCP and website before resuming review.

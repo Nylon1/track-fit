@@ -80,6 +80,7 @@ type Receive = {
   submissionId:string; source:Source; contact:Contact; snapshot?:Snapshot; planConfirmed:boolean;
   photos?:EncodedPhoto[]; previousPhotos?:Photo[];
   attribution?:{ property:string; track:string; quantity:string; preference:"email"|"phone"|"either"; utmSource?:string; utmMedium?:string; utmCampaign?:string };
+  admitNew?:()=>Promise<boolean>;
 };
 
 export async function receive(db: Database, input:Receive) {
@@ -88,12 +89,24 @@ export async function receive(db: Database, input:Receive) {
   let images:Buffer[];
   try { images = await Promise.all((input.photos ?? []).map(normalisePhoto)); }
   catch { return { kind:"invalid-image" as const }; }
-  const fingerprint = mac(JSON.stringify({ contact,snapshot,input:input.planConfirmed,photos:images.map(b => mac(b.toString("base64"))),previous:input.previousPhotos ?? [] }));
-  const dedupeKey = mac(`${Math.floor(Date.now() / 600000)}:${fingerprint}`);
-  const lookup = () => db.from("trackfit_enquiries").select("*").or(`client_submission_id.eq.${submissionId},dedupe_key.eq.${dedupeKey}`).limit(1).maybeSingle();
+  const submission = {contact,snapshot,input:input.planConfirmed,photos:images.map(b => mac(b.toString("base64"))),previous:input.previousPhotos ?? []};
+  const fingerprint = mac(JSON.stringify(submission,(_key,value)=>{
+    if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]]));
+  }));
+  const fingerprints = [fingerprint,mac(JSON.stringify(submission))];
+  const window = Math.floor(Date.now() / 600000);
+  const [dedupeKey,previousDedupeKey] = fingerprints.map(hash=>mac(`${window}:${hash}`));
+  const lookup = () => db.from("trackfit_enquiries").select("*").or(`client_submission_id.eq.${submissionId},dedupe_key.in.(${dedupeKey},${previousDedupeKey})`).limit(1).maybeSingle();
   const existing = await lookup();
   if (existing.error) throw new Error("Cannot check enquiry duplicate.");
-  if (existing.data) return duplicate(db, existing.data as RecordRow, fingerprint);
+  if (existing.data) return duplicate(db, existing.data as RecordRow, fingerprints);
+  if (input.admitNew && !await input.admitNew()) {
+    const concurrent = await lookup();
+    if (concurrent.error) throw new Error("Cannot check enquiry duplicate.");
+    if (concurrent.data) return duplicate(db,concurrent.data as RecordRow,fingerprints);
+    return {kind:"rate-limited" as const};
+  }
   const photoPaths:Photo[] = [...(input.previousPhotos ?? [])];
   for (const [index,image] of images.entries()) {
     const fileName = `Project photograph ${index+1}.webp`;
@@ -119,7 +132,7 @@ export async function receive(db: Database, input:Receive) {
   if (stored.error) {
     if (stored.error.code === "23505") {
       const concurrent = await lookup();
-      if (concurrent.data) return duplicate(db,concurrent.data as RecordRow,fingerprint);
+      if (concurrent.data) return duplicate(db,concurrent.data as RecordRow,fingerprints);
     }
     console.error("trackfit_enquiry_save_failed",{code:stored.error.code});
     throw new Error("The enquiry could not be recorded.");
@@ -133,8 +146,8 @@ export async function receive(db: Database, input:Receive) {
   return {kind:"saved" as const,id:saved.id,reference:saved.reference_number,mail};
 }
 
-async function duplicate(db:Database, record:RecordRow, fingerprint:string) {
-  if (record.submission_fingerprint !== fingerprint) return {kind:"conflict" as const};
+async function duplicate(db:Database, record:RecordRow, fingerprints:string[]) {
+  if (!fingerprints.includes(record.submission_fingerprint)) return {kind:"conflict" as const};
   const mail = record.mail_status === "accepted" ? "accepted" : await deliver(db,record).catch(() => "pending" as const);
   return {kind:"saved" as const,id:record.id,reference:record.reference_number,mail,duplicate:true};
 }
